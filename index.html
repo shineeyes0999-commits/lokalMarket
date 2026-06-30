@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lokal Market - Mahalliy Bozori</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Font Awesome ikonlar -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- REGISTRATSIYA EKRANI - Foydalanuvchi ma'lumotlarini kiritish uchun -->
+    <div id="auth-screen" class="overlay-full">
+        <div class="auth-card">
+            <div class="auth-header">
+                 <div class="logo-section" onclick="showPage('home')">
+                <img src="./image copy.png" alt="Lokal Market Logo" class="logo-img">
+                <span class="logo-text">Lokal<b>Market</b></span>
+            </div>
+                <p>Mahalliy bozorga xush kelibsiz!</p>
+            </div>
+            <form onsubmit="return startApp(event)">
+                <input type="text" id="in-name" placeholder="Ism Familiya" required>
+                <input type="tel" id="in-phone" placeholder="+998 XX XXX XX XX" required>
+                <input type="text" id="in-addr" placeholder="Manzilingiz" required>
+                <button type="submit" class="btn-primary">Boshlash</button>
+            </form>
+            <p class="auth-footer">Test uchun: Admin / +99899 000 00 00</p>
+        </div>
+    </div>
+
+    <!-- NAVBAR - Asosiy navigatsiya paneli 4 ta bo'limni oʻz ichiga oladi -->
+    <nav class="main-nav">
+        <div class="container nav-wrap">
+            <!-- Logo - Asosiy sahifaga oʻtish uchun -->
+            <div class="logo-section" onclick="showPage('home')">
+                <img src="./image copy.png" alt="Lokal Market Logo" class="logo-img">
+                <span class="logo-text">Lokal<b>Market</b></span>
+            </div>
+
+            <!-- Qidiruv Bo'limi -->
+            <div class="search-box">
+                <input type="text" id="qidiruv" placeholder="Mahsulot qidirish..." oninput="search()">
+                <button type="button" class="search-btn"><i class="fas fa-search"></i></button>
+            </div>
+
+            <!-- Navigatsiya Tugmalari - 4 ta bo'limga o'tish -->
+            <div class="nav-buttons">
+                <button class="nav-btn" onclick="showPage('home')" title="Bosh sahifa">
+                    <i class="fas fa-home"></i><span class="nav-label">Bosh</span>
+                </button>
+                <button class="nav-btn" onclick="showPage('products')" title="Mahsulotlar">
+                    <i class="fas fa-box"></i><span class="nav-label">Mahsulotlar</span>
+                </button>
+                <button class="nav-btn" onclick="showPage('profile')" title="Profil">
+                    <i class="fas fa-user-circle"></i><span class="nav-label">Profil</span>
+                </button>
+                <button class="nav-btn cart-btn" onclick="toggleCart()" title="Savat">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span id="c-count" class="cart-badge">0</span>
+                    <span class="nav-label">Savat</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ASOSIY KONTENT - 4 ta sahifani oʻz ichiga oladi -->
+    <div class="main-container">
+        <!-- 1. BOSH SAHIFA - Ogohidagi reklama va mahsulotlarning umumiy koʻrinishi -->
+        <div id="home-page" class="page active">
+            <div class="hero-section">
+                <div class="hero-banner">
+                    <div class="hero-overlay">
+                        <h1>Mahalliy Mahsulotlar</h1>
+                        <p>Toza, sifatli mahsulotlar toʻgʻridan toʻgʻri fermerlardan</p>
+                        <button class="btn-primary" onclick="showPage('products')">Xaridni boshlash</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="container">
+                <div class="category-section">
+                    <h2 class="section-title">Kategoriyalar</h2>
+                    <div class="category-grid">
+                        <div class="category-card" onclick="filterCategory('mevalar')">
+                            <i class="fas fa-apple-alt"></i><span>Mevalar</span>
+                        </div>
+                        <div class="category-card" onclick="filterCategory('sabzavot')">
+                            <i class="fas fa-carrot"></i><span>Sabzavotlar</span>
+                        </div>
+                        <div class="category-card" onclick="filterCategory('ichimlik')">
+                            <i class="fas fa-water"></i><span>Ichimliklar</span>
+                        </div>
+                        <div class="category-card" onclick="filterCategory('snack')">
+                            <i class="fas fa-cookie"></i><span>Snacklar</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="featured-section">
+                    <h2 class="section-title">Siz uchun tanlangan</h2>
+                    <div id="featured-grid" class="product-grid-small"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. MAHSULOTLAR SAHIFASI - Barcha mahsulotlar roʻyxati -->
+        <div id="products-page" class="page">
+            <div class="container">
+                <div class="page-header">
+                    <h1>Barcha Mahsulotlar</h1>
+                    <div class="filter-controls">
+                        <select id="sort-select" onchange="sortProducts()">
+                            <option value="default">Saralash: Standart</option>
+                            <option value="price-low">Narxi: Past dan Yuqori</option>
+                            <option value="price-high">Narxi: Yuqori dan Past</option>
+                            <option value="name">Nomi: A-Z</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="grid" class="product-grid"></div>
+            </div>
+        </div>
+
+        <!-- 3. PROFIL SAHIFASI - Foydalanuvchi profili va sozlamalar -->
+        <div id="profile-page" class="page">
+            <div class="container">
+                <div class="profile-wrapper">
+                    <!-- Profil Sidebar -->
+                    <aside class="profile-sidebar">
+                        <div class="profile-card">
+                            <div class="p-avatar">
+                                <img id="user-img" src="https://via.placeholder.com/150?text=User" alt="Profil">
+                                <label for="f-input" class="avatar-edit">
+                                    <i class="fas fa-camera"></i>
+                                </label>
+                                <input type="file" id="f-input" hidden accept="image/*" onchange="upImg(event)">
+                            </div>
+                            <h2 id="p-name">Foydalanuvchi Nomi</h2>
+                            <p id="p-phone" class="profile-phone">+998 00 000 00 00</p>
+                            <div class="profile-stats">
+                                <div class="stat-item">
+                                    <span class="stat-value">12</span>
+                                    <span class="stat-label">Buyurtmalar</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-value">45,000</span>
+                                    <span class="stat-label">Soʻmlar</span>
+                                </div>
+                            </div>
+                        </div>
+                    </aside>
+
+                    <!-- Profil Mazmun -->
+                    <main class="profile-content">
+                        <section class="profile-section">
+                            <h3>Manzil Maʻlumotlari</h3>
+                            <div class="profile-info">
+                                <p><i class="fas fa-map-marker-alt"></i> <span id="p-addr">Manzil kiriting</span></p>
+                                <button class="btn-secondary" onclick="editAddress()">Tahrirlash</button>
+                            </div>
+                        </section>
+
+                        <section class="profile-section">
+                            <h3>Tezkor Menyular</h3>
+                            <div class="menu-grid">
+                                <div class="m-card" onclick="showFavorites()">
+                                    <i class="fas fa-heart"></i>
+                                    <p>Sevimli</p>
+                                    <span class="count">0</span>
+                                </div>
+                                <div class="m-card" onclick="showOrders()">
+                                    <i class="fas fa-history"></i>
+                                    <p>Buyurtmalar</p>
+                                    <span class="count">0</span>
+                                </div>
+                                <div class="m-card" onclick="showWallet()">
+                                    <i class="fas fa-wallet"></i>
+                                    <p>Hamyon</p>
+                                    <span class="count">0</span>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="profile-section">
+                            <h3>Xavfsizlik</h3>
+                            <div class="settings-list">
+                                <button class="setting-item" onclick="changePassword()">
+                                    <span><i class="fas fa-key"></i> Parolni oʻzgartirish</span>
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                                <button class="setting-item" onclick="toggleNotifications()">
+                                    <span><i class="fas fa-bell"></i> Bildirishnomalar</span>
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                            </div>
+                        </section>
+
+                        <section class="profile-section">
+                            <button class="btn-danger w100" onclick="logout()">Chiqish</button>
+                        </section>
+                    </main>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. SAVAT SAHIFASI - Xaridni tekshirish va tasdiqash -->
+        <div id="cart-page" class="page">
+            <div class="container">
+                <div class="page-header">
+                    <h1>Savat</h1>
+                    <button class="btn-secondary" onclick="showPage('products')">Xarid davom ettirish</button>
+                </div>
+
+                <div class="cart-wrapper">
+                    <div class="cart-items-section">
+                        <div id="cart-empty" class="empty-state">
+                            <i class="fas fa-shopping-cart"></i>
+                            <p>Savat boʻsh. Mahsulot qoʻshing!</p>
+                            <button class="btn-primary" onclick="showPage('products')">Mahsulotlarni koʻrish</button>
+                        </div>
+                        <div id="cart-items" class="cart-items-list" style="display:none;"></div>
+                    </div>
+
+                    <aside class="cart-summary">
+                        <div class="summary-card">
+                            <h3>Buyurtma Xulosasi</h3>
+                            <div class="summary-row">
+                                <span>Subtotal:</span>
+                                <b id="subtotal">0 soʻm</b>
+                            </div>
+                            <div class="summary-row">
+                                <span>Yetkazib berish:</span>
+                                <b id="shipping">+5,000 soʻm</b>
+                            </div>
+                            <div class="summary-row total">
+                                <span>Jami:</span>
+                                <b id="total">0 soʻm</b>
+                            </div>
+                            <button class="btn-success w100" onclick="checkout()">Buyurtma qilish</button>
+                            <button class="btn-secondary w100" onclick="showPage('products')">Davom ettirish</button>
+                        </div>
+
+                        <div class="promo-section">
+                            <h4>Chegirma kodi</h4>
+                            <div class="promo-input">
+                                <input type="text" id="promo-code" placeholder="Kod kiriting">
+                                <button onclick="applyPromo()">Qoʻllash</button>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SAVAT MODAL (Tez oqim uchun) -->
+    <div id="cart-modal" class="modal hidden">
+        <div class="cart-sidebar">
+            <div class="cart-header">
+                <h2>Savat</h2>
+                <button class="close-btn" onclick="toggleCart()"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="quick-cart" class="quick-cart-list"></div>
+            <div class="cart-footer">
+                <div class="cart-total">
+                    <span>Jami:</span>
+                    <b id="quick-total">0 soʻm</b>
+                </div>
+                <button class="btn-success w100" onclick="showPage('cart'); toggleCart();">Davom ettirish</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER - Sayt tagida axborot va havolalar -->
+    <footer class="main-footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                      <div class="logo-section" onclick="showPage('home')">
+                <img src="./image copy.png" alt="Lokal Market Logo" class="logo-img">
+                <h4>Lokal Market</h4>
+            </div>
+                   
+                    <p>Mahalliy mahsulotlarni toʻgʻridan toʻgʻri uyingizga etkazib beramiz.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Tezkor Havolalar</h4>
+                    <ul>
+                        <li><a href="#" onclick="showPage('products'); return false;">Mahsulotlar</a></li>
+                        <li><a href="#" onclick="showPage('profile'); return false;">Profil</a></li>
+                        <li><a href="#">Ko'mak</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Aloqa</h4>
+                    <p>📞 +998 99 999 99 99</p>
+                    <p>📧 info@lokalmarket.uz</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Lokal Market. Barcha huquqlar himoyalangan.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Faylini Yuklash -->
+    <script src="script.js"></script>
+</body>
+</html>
